@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publish a built web component (dist/web) to an orphan version branch
-# named version/<major>.<minor>.<patch>, with the build contents at the
+# Publish a built web component (dist/web) to an orphan vX.Y.Z branch
+# named v<major>.<minor>.<patch>, with the build contents at the
 # branch root. The branch is regenerated and force-pushed on every
 # publication so build history (~100 MiB per build) never accumulates.
 #
@@ -49,10 +49,10 @@ EOF
 cd "$DIST_DIR"
 rm -rf .git
 git init -q
-git checkout -q --orphan "version/$VERSION"
+git checkout -q --orphan "v$VERSION"
 git add -A
 git -c user.name='github-actions[bot]' \
     -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
     commit -q -m "build(web): publish version $VERSION [skip ci]"
-git push --force "$REMOTE_URL" "HEAD:refs/heads/version/$VERSION"
-echo "Published version/$VERSION from $SOURCE_COMMIT"
+git push --force "$REMOTE_URL" "HEAD:refs/heads/v$VERSION"
+echo "Published v$VERSION from $SOURCE_COMMIT"
