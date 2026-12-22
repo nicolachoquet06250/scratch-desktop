@@ -1,0 +1,29 @@
+# Light CI only: lint + web unit tests on a single Ubuntu runner.
+# The heavy Electron client builds (macOS DMG, Windows NSIS) are NOT run
+# here anymore; they only run through the manually dispatched
+# release-candidate workflow, which is the signed release path.
+name: CI
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+      - name: Install NPM dependencies
+        run: npm ci
+      - name: Test (lint + web unit tests)
+        run: npm run test
