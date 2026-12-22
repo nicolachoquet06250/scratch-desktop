@@ -19,6 +19,7 @@ import {
 
 import {ScratchIndexedDB} from './indexedDb';
 import {installIndexedDBStorage} from './IndexedDBStorageHelper';
+import {ProjectSession} from './projectSession';
 import {loadSb3FromDb, saveSb3ToDb} from './sb3';
 
 const AUTOSAVE_DELAY_MS = 2000;
@@ -46,8 +47,6 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 'loadProject'
             ]);
             this.db = new ScratchIndexedDB({dbName: props.dbName});
-            this.currentProjectId = props.projectId || null;
-            this.projectTitle = '';
             this.ready = false;
             this.initialDone = false;
             this.readyPromise = new Promise(resolve => {
@@ -55,8 +54,24 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             });
             this.suppressAutosave = true;
             this.autosaveTimeout = null;
-            this.savePromise = Promise.resolve();
             this.state = {projectTitle: ''};
+            // Saves, switches, imports and exports all run through this
+            // one queue, in call order: a save can never serialize the VM
+            // after a switch replaced its contents, a stale save cannot
+            // move the active project id back, and a rejected save does
+            // not poison later saves. See projectSession.js.
+            this.session = new ProjectSession({
+                initialProjectId: props.projectId || null,
+                ready: () => this.readyPromise,
+                serialize: () => this.props.vm.saveProjectSb3(),
+                persist: (id, title, sb3) => saveSb3ToDb(this.db, id, title, sb3),
+                onSave: ({projectId, record}) => {
+                    if (this.props.onSave) {
+                        this.props.onSave({projectId, updatedAt: record.updatedAt});
+                    }
+                },
+                onTitleChange: title => this.setState({projectTitle: title})
+            });
 
             if (props.registerApi) {
                 props.registerApi({
@@ -66,8 +81,8 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                     exportSb3: this.exportSb3,
                     importSb3: this.importSb3,
                     loadProject: this.loadProject,
-                    getProjectId: () => this.currentProjectId,
-                    getTitle: () => this.projectTitle,
+                    getProjectId: () => this.session.currentProjectId,
+                    getTitle: () => this.session.title,
                     setTitle: title => this.handleUpdateProjectTitle(title)
                 });
             }
@@ -78,7 +93,9 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 props.onSelectLocale(props.locale);
             }
             this.props.onLoadingStarted();
-            this.initialLoad = this.loadInitialProject();
+            // Queued like every other operation, so an early save/load
+            // call cannot interleave with the initial load.
+            this.initialLoad = this.session.enqueue(() => this.loadInitialProject());
         }
         componentDidMount () {
             // scratch-vm re-emits the runtime PROJECT_CHANGED event on the VM.
@@ -115,18 +132,17 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             this.resolveReady();
             if (this.props.onReady) {
                 this.props.onReady({
-                    projectId: this.currentProjectId,
+                    projectId: this.session.currentProjectId,
                     loadedFromDb: this.loadedFromDb
                 });
             }
         }
         async loadInitialProject () {
             try {
-                if (this.currentProjectId) {
-                    const loaded = await loadSb3FromDb(this.db, this.currentProjectId);
+                if (this.session.currentProjectId) {
+                    const loaded = await loadSb3FromDb(this.db, this.session.currentProjectId);
                     if (loaded) {
-                        this.projectTitle = loaded.project.title || '';
-                        this.setState({projectTitle: this.projectTitle});
+                        this.session.setTitle(loaded.project.title || '');
                         this.props.onHasInitialProject(true, this.props.loadingState);
                         await this.props.vm.loadProject(loaded.sb3);
                         this.finishLoading(true);
@@ -164,7 +180,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                     this.resolveReady();
                     if (this.props.onReady) {
                         this.props.onReady({
-                            projectId: this.currentProjectId,
+                            projectId: this.session.currentProjectId,
                             loadedFromDb: this.loadedFromDb
                         });
                     }
@@ -185,18 +201,17 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             });
         }
         handleUpdateProjectTitle (newTitle) {
-            this.projectTitle = newTitle;
-            this.setState({projectTitle: newTitle});
+            this.session.setTitle(newTitle);
             this.scheduleAutosave();
         }
         handleProjectChanged () {
             if (this.props.onChange) {
-                this.props.onChange({projectId: this.currentProjectId});
+                this.props.onChange({projectId: this.session.currentProjectId});
             }
             this.scheduleAutosave();
         }
         scheduleAutosave () {
-            if (!this.props.autosave || !this.currentProjectId || this.suppressAutosave) {
+            if (!this.props.autosave || !this.session.currentProjectId || this.suppressAutosave) {
                 return;
             }
             if (this.autosaveTimeout) {
@@ -206,6 +221,16 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 this.saveProject().catch(error => this.reportError(error));
             }, AUTOSAVE_DELAY_MS);
         }
+        flushPendingAutosave () {
+            // A debounced autosave still pending when the user switches
+            // or imports must be queued before that operation, while the
+            // VM still holds the outgoing project.
+            if (this.autosaveTimeout) {
+                clearTimeout(this.autosaveTimeout);
+                this.autosaveTimeout = null;
+                this.saveProject().catch(error => this.reportError(error));
+            }
+        }
         /**
          * Save the current project to IndexedDB: project.json (the code)
          * and every asset as separate records.
@@ -213,32 +238,13 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
          * @returns {Promise<object>} the stored project record.
          */
         saveProject (projectId) {
-            const id = projectId || this.currentProjectId;
-            if (!id) {
-                return Promise.reject(new Error(
-                    'saveProject needs a project id: set the project-id attribute or pass one'
-                ));
-            }
-            // Serialize saves so a slow autosave cannot overwrite a newer one.
-            this.savePromise = this.savePromise.then(async () => {
-                await this.readyPromise;
-                const blob = await this.props.vm.saveProjectSb3();
-                const sb3 = new Uint8Array(await blob.arrayBuffer());
-                const record = await saveSb3ToDb(this.db, id, this.projectTitle, sb3);
-                this.currentProjectId = id;
-                if (this.props.onSave) {
-                    this.props.onSave({projectId: id, updatedAt: record.updatedAt});
-                }
-                return record;
-            });
-            return this.savePromise;
+            return this.session.save(projectId);
         }
         /**
          * @returns {Promise<Blob>} the current project as a .sb3 file.
          */
-        async exportSb3 () {
-            await this.readyPromise;
-            return this.props.vm.saveProjectSb3();
+        exportSb3 () {
+            return this.session.exportProject();
         }
         /**
          * Replace the current project with .sb3 contents.
@@ -246,28 +252,23 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
          * @param {object} [options] - {title, projectId} for the imported project.
          * @returns {Promise<string>} the IndexedDB id it was saved under, if any.
          */
-        async importSb3 (data, options = {}) {
-            await this.readyPromise;
-            const buffer = data instanceof Blob ? await data.arrayBuffer() : data;
-            this.suppressAutosave = true;
-            try {
-                // vm.loadProject validates (.sb/.sb2/.sb3) before replacing
-                // the current project, so an invalid file leaves it intact.
-                await this.props.vm.loadProject(buffer);
-            } finally {
-                this.suppressAutosave = false;
-            }
-            if (options.title) {
-                this.projectTitle = options.title;
-                this.setState({projectTitle: options.title});
-            }
-            if (this.props.autosave) {
-                const id = this.currentProjectId || options.projectId;
-                if (id) {
-                    await this.saveProject(id);
+        importSb3 (data, options = {}) {
+            this.flushPendingAutosave();
+            return this.session.importProject(async () => {
+                const buffer = data instanceof Blob ? await data.arrayBuffer() : data;
+                this.suppressAutosave = true;
+                try {
+                    // vm.loadProject validates (.sb/.sb2/.sb3) before replacing
+                    // the current project, so an invalid file leaves it intact.
+                    await this.props.vm.loadProject(buffer);
+                } finally {
+                    this.suppressAutosave = false;
                 }
-            }
-            return this.currentProjectId;
+            }, {
+                title: options.title,
+                projectId: options.projectId,
+                autosave: this.props.autosave
+            });
         }
         /**
          * Load a project by IndexedDB id, or import .sb3 data.
@@ -279,20 +280,25 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 await this.importSb3(idOrSb3);
                 return true;
             }
-            const loaded = await loadSb3FromDb(this.db, idOrSb3);
-            if (!loaded) {
-                return false;
-            }
-            this.currentProjectId = idOrSb3;
-            this.projectTitle = loaded.project.title || '';
-            this.setState({projectTitle: this.projectTitle});
-            this.suppressAutosave = true;
-            try {
-                await this.props.vm.loadProject(loaded.sb3);
-            } finally {
-                this.suppressAutosave = false;
-            }
-            return true;
+            this.flushPendingAutosave();
+            return this.session.load(
+                idOrSb3,
+                async id => {
+                    const loaded = await loadSb3FromDb(this.db, id);
+                    if (!loaded) {
+                        return null;
+                    }
+                    return {title: loaded.project.title || '', data: loaded.sb3};
+                },
+                async sb3 => {
+                    this.suppressAutosave = true;
+                    try {
+                        await this.props.vm.loadProject(sb3);
+                    } finally {
+                        this.suppressAutosave = false;
+                    }
+                }
+            );
         }
         render () {
             const childProps = omit(this.props, Object.keys(ScratchWebGUIComponent.propTypes));
