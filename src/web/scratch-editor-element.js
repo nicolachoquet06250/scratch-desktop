@@ -4,6 +4,7 @@ import {createRoot} from 'react-dom/client';
 import GUI, {AppStateHOC} from '@scratch/scratch-gui';
 
 import ScratchWebGUIHOC from './ScratchWebGUIHOC.jsx';
+import {installDragAndDrop} from './dragAndDrop';
 import {ScratchIndexedDB} from './indexedDb';
 import styles from './scratch-editor.css';
 
@@ -63,7 +64,7 @@ class ScratchEditorElement extends HTMLElement {
         this._container = null;
         this._toolbar = null;
         this._overlay = null;
-        this._dragDepth = 0;
+        this._uninstallDragAndDrop = null;
         this._readyPromise = new Promise(resolve => {
             this._resolveReady = resolve;
         });
@@ -111,12 +112,23 @@ class ScratchEditorElement extends HTMLElement {
         this._container.className = styles.root || 'scratch-editor-root';
         this.appendChild(this._container);
         this.appendChild(this._overlay);
-        this._addDragAndDrop();
+        this._uninstallDragAndDrop = installDragAndDrop(this, {
+            getOverlay: () => this._overlay,
+            onFile: file => {
+                this.importFile(file).catch(error => this._emit('scratch-error', {error}));
+            }
+        });
         GUI.setAppElement(this._container);
         this._root = createRoot(this._container);
         this._render();
     }
     disconnectedCallback () {
+        // Without this, reinserting the same element would stack another
+        // set of drag-and-drop listeners and import once per connection.
+        if (this._uninstallDragAndDrop) {
+            this._uninstallDragAndDrop();
+            this._uninstallDragAndDrop = null;
+        }
         if (this._root) {
             this._root.unmount();
             this._root = null;
@@ -192,42 +204,6 @@ class ScratchEditorElement extends HTMLElement {
             'Déposez le fichier Scratch (.sb3, .sb2, .sb) pour l\'importer' :
             'Drop the Scratch file (.sb3, .sb2, .sb) to import it';
         this._overlay.hidden = true;
-    }
-    _addDragAndDrop () {
-        const hasFiles = event =>
-            event.dataTransfer && Array.from(event.dataTransfer.types || []).includes('Files');
-        this.addEventListener('dragenter', event => {
-            if (!hasFiles(event)) {
-                return;
-            }
-            event.preventDefault();
-            this._dragDepth++;
-            this._overlay.hidden = false;
-        });
-        this.addEventListener('dragover', event => {
-            if (!hasFiles(event)) {
-                return;
-            }
-            // Required, otherwise the browser navigates to the dropped file.
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'copy';
-        });
-        this.addEventListener('dragleave', () => {
-            this._dragDepth = Math.max(0, this._dragDepth - 1);
-            if (this._dragDepth === 0) {
-                this._overlay.hidden = true;
-            }
-        });
-        this.addEventListener('drop', event => {
-            event.preventDefault();
-            this._dragDepth = 0;
-            this._overlay.hidden = true;
-            const file = event.dataTransfer && event.dataTransfer.files &&
-                event.dataTransfer.files[0];
-            if (file) {
-                this.importFile(file).catch(error => this._emit('scratch-error', {error}));
-            }
-        });
     }
     /**
      * Import a Scratch file (.sb3/.sb2/.sb): load it, title it after the
