@@ -72,6 +72,21 @@ const serveGuiAssetsInDev = () => ({
                 const filePath = path.join(guiDist, url);
                 if (filePath.startsWith(guiDist) && fs.existsSync(filePath) &&
                     fs.statSync(filePath).isFile()) {
+                    // Worker scripts are rejected without a JavaScript
+                    // MIME type, so set it (and friends) explicitly.
+                    const mimeTypes = {
+                        '.js': 'text/javascript',
+                        '.json': 'application/json',
+                        '.svg': 'image/svg+xml',
+                        '.png': 'image/png',
+                        '.jpg': 'image/jpeg',
+                        '.wav': 'audio/wav',
+                        '.css': 'text/css'
+                    };
+                    const contentType = mimeTypes[path.extname(filePath)];
+                    if (contentType) {
+                        res.setHeader('Content-Type', contentType);
+                    }
                     res.end(fs.readFileSync(filePath));
                     return;
                 }
