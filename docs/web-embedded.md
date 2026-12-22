@@ -12,10 +12,13 @@ existant n'est pas modifié.
 
 ## Build
 
+Le build web utilise **Vite** (`vite.config.web.mjs`) ; seul le build
+Electron (desktop) reste en webpack, inchangé.
+
 ```bash
 npm ci            # avec un npm récent (le lockfile exige npm >= 11)
-npm run build:web # produit dist/web/
-npm run start:web # démo sur http://localhost:8601
+npm run build:web # Vite, produit dist/web/
+npm run start:web # Vite dev server, démo sur http://localhost:8601
 npm test          # lint + tests unitaires web (IndexedDB, round-trip .sb3)
 ```
 

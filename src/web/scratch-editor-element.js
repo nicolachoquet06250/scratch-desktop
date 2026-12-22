@@ -6,7 +6,7 @@ import GUI, {AppStateHOC} from '@scratch/scratch-gui';
 import ScratchWebGUIHOC from './ScratchWebGUIHOC.jsx';
 import {installDragAndDrop} from './dragAndDrop';
 import {ScratchIndexedDB} from './indexedDb';
-import styles from './scratch-editor.css';
+import styles from './scratch-editor.module.css';
 
 /**
  * <scratch-editor> — the Scratch editor as an embeddable web component,

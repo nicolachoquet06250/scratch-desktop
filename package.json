@@ -24,8 +24,8 @@
     "distDev": "npm run clean && npm run fetch && npm run build:dev --",
     "test": "npm run test:lint && npm run test:web",
     "test:lint": "eslint --cache --color .",
-    "build:web": "cross-env NODE_ENV=production webpack --config webpack.web.js",
-    "start:web": "webpack serve --config webpack.web.js --mode development",
+    "build:web": "cross-env NODE_ENV=production vite build --config vite.config.web.mjs",
+    "start:web": "vite --config vite.config.web.mjs",
     "test:web": "node --test \"test/web/*.test.js\""
   },
   "repository": {
@@ -45,6 +45,7 @@
     "@babel/preset-env": "7.29.20",
     "@babel/preset-react": "7.29.17",
     "@scratch/scratch-gui": "13.7.4-svg",
+    "@vitejs/plugin-react": "^6.4.0",
     "async": "3.2.6",
     "autoprefixer": "10.7.1",
     "babel-eslint": "10.1.0",
@@ -85,6 +86,8 @@
     "style-loader": "4.0.0",
     "url-loader": "4.1.1",
     "uuid": "11.1.1",
+    "vite": "^8.4.5",
+    "vite-plugin-css-injected-by-js": "^5.0.3",
     "wait-on": "8.0.5",
     "webpack": "5.107.0",
     "webpack-cli": "5.1.4",
