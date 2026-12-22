@@ -1,0 +1,25 @@
+{
+  "name": "scratch-editor",
+  "version": "3.33.0",
+  "description": "Scratch editor as an embedded web component (<scratch-editor>) with IndexedDB project storage, prebuilt from nicolachoquet06250/scratch-desktop.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nicolachoquet06250/scratch-desktop.git"
+  },
+  "main": "./scratch-editor.js",
+  "exports": {
+    ".": "./scratch-editor.js",
+    "./scratch-editor.js": "./scratch-editor.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "files": [
+    "scratch-editor.js",
+    "chunks",
+    "static",
+    "extension-worker.js",
+    "index.html",
+    "README.md"
+  ]
+}
