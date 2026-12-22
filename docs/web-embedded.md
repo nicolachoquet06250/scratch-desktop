@@ -49,6 +49,32 @@ npm install github:nicolachoquet06250/scratch-desktop#vX.Y.Z
 Le README de chaque branche de version contient cette même ligne avec
 sa version exacte déjà remplie.
 
+### Release GitHub automatique
+
+Dans le même geste de publication, le CI crée ou met à jour une
+**GitHub Release** pour la version publiée :
+
+- un **tag `vX.Y.Z`**, du même nom que la branche de version, pointant
+  sur **le même commit de build** que la branche. Branche et tag
+  partagent donc un nom, sans ambiguïté dangereuse : ils désignent
+  toujours le même commit et sont déplacés ensemble, en force, à
+  chaque republication. La ligne
+  `github:nicolachoquet06250/scratch-desktop#vX.Y.Z` installe ainsi
+  toujours le build publié, jamais les sources de `develop`.
+- titre `scratch-editor vX.Y.Z`, **description = le README généré de
+  la branche** (ligne d'installation dynamique incluse) ;
+- pièce jointe `scratch-editor-vX.Y.Z.zip` contenant le build publié
+  (`scratch-editor.js`, `chunks/`, `static/`, `extension-worker.js`,
+  `index.html`, `README.md`, `package.json`, sans sourcemaps), en
+  plus des archives de code source que GitHub ajoute automatiquement
+  pour le tag.
+
+La publication est idempotente : première publication d'une version =
+création de la release ; republication de la même version (branche
+régénérée) = tag déplacé sur le nouveau commit de build, description
+réécrite et zip remplacé. Tout passe par le token automatique de
+GitHub Actions (`contents: write`), aucun secret à créer.
+
 Puis importez le package une fois ; il définit l'élément
 `<scratch-editor>` :
 
