@@ -107,3 +107,14 @@ test('flush consumes dirty edits tracked during suppression', () => {
     runTimers();
     assert.deepEqual(saves, ['save']);
 });
+
+test('flush propagates a failed outgoing save to the caller', async () => {
+    const {scheduler} = makeScheduler({
+        save: () => Promise.reject(new Error('IndexedDB quota exceeded'))
+    });
+    scheduler.setSuppressed(true, {trackChanges: true});
+    scheduler.schedule();
+    await assert.rejects(scheduler.flush(), /quota exceeded/);
+    // Nothing pending anymore: a second flush resolves.
+    await scheduler.flush();
+});

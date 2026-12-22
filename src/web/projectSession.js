@@ -112,10 +112,17 @@ class ProjectSession {
      * @param {string} projectId - id to load.
      * @param {function(string): Promise<object>} loader - (id) => Promise<{title, data}|null>.
      * @param {function(object): Promise} apply - loads data into the VM.
+     * @param {function(): Promise} [beforeReplace] - awaited inside the
+     *   queue before replacing the VM contents (e.g. flushing the
+     *   outgoing autosave); if it rejects, the switch is aborted and the
+     *   current project stays loaded.
      * @returns {Promise<boolean>} false when no project exists under that id.
      */
-    load (projectId, loader, apply) {
+    load (projectId, loader, apply, beforeReplace) {
         return this.enqueue(async () => {
+            if (beforeReplace) {
+                await beforeReplace();
+            }
             const loaded = await loader(projectId);
             if (!loaded) {
                 return false;
@@ -140,6 +147,9 @@ class ProjectSession {
     importProject (applyImport, options = {}) {
         return this.enqueue(async () => {
             await this._ready();
+            if (options.beforeReplace) {
+                await options.beforeReplace();
+            }
             await applyImport();
             if (options.title) {
                 this.setTitle(options.title);

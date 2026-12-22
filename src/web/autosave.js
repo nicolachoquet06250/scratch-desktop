@@ -61,7 +61,7 @@ class AutosaveScheduler {
         }
         this._timeout = this._timers.setTimeout(() => {
             this._timeout = null;
-            this._runSave();
+            this._save().catch(error => this._onError(error));
         }, this._delayMs);
     }
 
@@ -83,6 +83,8 @@ class AutosaveScheduler {
     /**
      * Run a pending debounced save immediately (before a project switch
      * or import replaces the VM contents).
+     * @returns {Promise} resolves when the flushed save finished (or
+     *   immediately when nothing was pending); rejects if it failed.
      */
     flush () {
         // Consume tracked dirty edits too: a change made during the
@@ -90,14 +92,18 @@ class AutosaveScheduler {
         // must still be queued before a switch/import replaces the
         // project, or it would be lost (and suppression ending during
         // the next load would save the wrong project instead).
+        // Returns the save promise so the caller can abort the
+        // replacement when saving the outgoing project fails; the
+        // rejection is the caller's to handle, not onError's.
         if (this._timeout !== null || this._dirty) {
             if (this._timeout !== null) {
                 this._timers.clearTimeout(this._timeout);
                 this._timeout = null;
             }
             this._dirty = false;
-            this._runSave();
+            return this._save();
         }
+        return Promise.resolve();
     }
 
     /**
@@ -110,10 +116,6 @@ class AutosaveScheduler {
             this._timeout = null;
         }
         this._dirty = false;
-    }
-
-    _runSave () {
-        this._save().catch(error => this._onError(error));
     }
 }
 

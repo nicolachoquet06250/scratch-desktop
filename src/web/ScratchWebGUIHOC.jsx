@@ -235,7 +235,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             // A debounced autosave still pending when the user switches
             // or imports must be queued before that operation, while the
             // VM still holds the outgoing project.
-            this.autosave.flush();
+            return this.autosave.flush();
         }
         /**
          * Save the current project to IndexedDB: project.json (the code)
@@ -259,7 +259,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
          * @returns {Promise<string>} the IndexedDB id it was saved under, if any.
          */
         importSb3 (data, options = {}) {
-            this.flushPendingAutosave();
+            const flushed = this.flushPendingAutosave();
             return this.session.importProject(async () => {
                 const buffer = data instanceof Blob ? await data.arrayBuffer() : data;
                 this.autosave.setSuppressed(true);
@@ -273,7 +273,10 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             }, {
                 title: options.title,
                 projectId: options.projectId,
-                autosave: this.props.autosave
+                autosave: this.props.autosave,
+                // Abort the import if saving the outgoing project failed,
+                // instead of destroying its only in-memory copy.
+                beforeReplace: () => flushed
             });
         }
         /**
@@ -286,7 +289,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 await this.importSb3(idOrSb3);
                 return true;
             }
-            this.flushPendingAutosave();
+            const flushed = this.flushPendingAutosave();
             return this.session.load(
                 idOrSb3,
                 async id => {
@@ -303,7 +306,9 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                     } finally {
                         this.autosave.setSuppressed(false);
                     }
-                }
+                },
+                // Abort the switch if saving the outgoing project failed.
+                () => flushed
             );
         }
         render () {

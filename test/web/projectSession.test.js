@@ -255,3 +255,46 @@ test('clearing the project id stops later autosaves under the old id', async () 
     assert.equal(session.currentProjectId, 'C');
     assert.equal(store.get('C').content, 'A');
 });
+
+test('switch aborts when flushing the outgoing autosave fails', async () => {
+    const {vm, session} = makeSession();
+    let applied = false;
+    await assert.rejects(session.load(
+        'B',
+        () => Promise.resolve({title: 'Bee', data: 'B'}),
+        data => {
+            applied = true;
+            vm.content = data;
+            return Promise.resolve();
+        },
+        () => Promise.reject(new Error('IndexedDB quota exceeded'))
+    ), /quota exceeded/);
+    assert.equal(applied, false);
+    assert.equal(vm.content, 'A');
+    assert.equal(session.currentProjectId, 'A');
+
+    // The queue recovers: retrying the switch works.
+    assert.equal(await session.load(
+        'B',
+        () => Promise.resolve({title: 'Bee', data: 'B'}),
+        data => {
+            vm.content = data;
+            return Promise.resolve();
+        },
+        () => Promise.resolve()
+    ), true);
+    assert.equal(session.currentProjectId, 'B');
+});
+
+test('import aborts when flushing the outgoing autosave fails', async () => {
+    const {vm, session} = makeSession();
+    await assert.rejects(session.importProject(
+        () => {
+            vm.content = 'imported';
+            return Promise.resolve();
+        },
+        {autosave: true, beforeReplace: () => Promise.reject(new Error('quota'))}
+    ), /quota/);
+    assert.equal(vm.content, 'A');
+    assert.equal(session.currentProjectId, 'A');
+});
