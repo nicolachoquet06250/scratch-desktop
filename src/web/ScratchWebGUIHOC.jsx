@@ -19,6 +19,7 @@ import {
 
 import {ScratchIndexedDB} from './indexedDb';
 import {installIndexedDBStorage} from './IndexedDBStorageHelper';
+import {AutosaveScheduler} from './autosave';
 import {ProjectSession} from './projectSession';
 import {loadSb3FromDb, saveSb3ToDb} from './sb3';
 
@@ -44,7 +45,8 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 'saveProject',
                 'exportSb3',
                 'importSb3',
-                'loadProject'
+                'loadProject',
+                'clearProjectId'
             ]);
             this.db = new ScratchIndexedDB({dbName: props.dbName});
             this.ready = false;
@@ -52,8 +54,6 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             this.readyPromise = new Promise(resolve => {
                 this.resolveReady = resolve;
             });
-            this.suppressAutosave = true;
-            this.autosaveTimeout = null;
             this.state = {projectTitle: ''};
             // Saves, switches, imports and exports all run through this
             // one queue, in call order: a save can never serialize the VM
@@ -72,6 +72,18 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                 },
                 onTitleChange: title => this.setState({projectTitle: title})
             });
+            this.autosave = new AutosaveScheduler({
+                delayMs: AUTOSAVE_DELAY_MS,
+                isEnabled: () => this.props.autosave && !!this.session.currentProjectId,
+                // Changes before readiness are the initial load itself,
+                // not user edits; changes after readiness (including in
+                // a scratch-ready handler) must survive the suppression
+                // window and be saved when it ends.
+                canTrack: () => this.ready,
+                save: () => this.saveProject(),
+                onError: error => this.reportError(error)
+            });
+            this.autosave.setSuppressed(true, {trackChanges: true});
 
             if (props.registerApi) {
                 props.registerApi({
@@ -82,6 +94,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                     importSb3: this.importSb3,
                     loadProject: this.loadProject,
                     getProjectId: () => this.session.currentProjectId,
+                    clearProjectId: () => this.clearProjectId(),
                     getTitle: () => this.session.title,
                     setTitle: title => this.handleUpdateProjectTitle(title)
                 });
@@ -109,9 +122,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
         }
         componentWillUnmount () {
             this.props.vm.removeListener('PROJECT_CHANGED', this.handleProjectChanged);
-            if (this.autosaveTimeout) {
-                clearTimeout(this.autosaveTimeout);
-            }
+            this.autosave.cancel();
         }
         checkShowing () {
             // Ready means the GUI state machine reached a SHOWING state:
@@ -127,7 +138,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             }
             this.ready = true;
             setTimeout(() => {
-                this.suppressAutosave = false;
+                this.autosave.setSuppressed(false);
             }, 500);
             this.resolveReady();
             if (this.props.onReady) {
@@ -176,7 +187,7 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             setTimeout(() => {
                 if (!this.ready) {
                     this.ready = true;
-                    this.suppressAutosave = false;
+                    this.autosave.setSuppressed(false);
                     this.resolveReady();
                     if (this.props.onReady) {
                         this.props.onReady({
@@ -211,25 +222,20 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             this.scheduleAutosave();
         }
         scheduleAutosave () {
-            if (!this.props.autosave || !this.session.currentProjectId || this.suppressAutosave) {
-                return;
-            }
-            if (this.autosaveTimeout) {
-                clearTimeout(this.autosaveTimeout);
-            }
-            this.autosaveTimeout = setTimeout(() => {
-                this.saveProject().catch(error => this.reportError(error));
-            }, AUTOSAVE_DELAY_MS);
+            this.autosave.schedule();
+        }
+        clearProjectId () {
+            // No project id anymore: drop the pending debounced save and
+            // clear the session target behind any in-flight save, so
+            // later edits do not autosave over the previous project.
+            this.autosave.cancel();
+            return this.session.clearProjectId();
         }
         flushPendingAutosave () {
             // A debounced autosave still pending when the user switches
             // or imports must be queued before that operation, while the
             // VM still holds the outgoing project.
-            if (this.autosaveTimeout) {
-                clearTimeout(this.autosaveTimeout);
-                this.autosaveTimeout = null;
-                this.saveProject().catch(error => this.reportError(error));
-            }
+            this.autosave.flush();
         }
         /**
          * Save the current project to IndexedDB: project.json (the code)
@@ -256,13 +262,13 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
             this.flushPendingAutosave();
             return this.session.importProject(async () => {
                 const buffer = data instanceof Blob ? await data.arrayBuffer() : data;
-                this.suppressAutosave = true;
+                this.autosave.setSuppressed(true);
                 try {
                     // vm.loadProject validates (.sb/.sb2/.sb3) before replacing
                     // the current project, so an invalid file leaves it intact.
                     await this.props.vm.loadProject(buffer);
                 } finally {
-                    this.suppressAutosave = false;
+                    this.autosave.setSuppressed(false);
                 }
             }, {
                 title: options.title,
@@ -291,11 +297,11 @@ const ScratchWebGUIHOC = function (WrappedComponent) {
                     return {title: loaded.project.title || '', data: loaded.sb3};
                 },
                 async sb3 => {
-                    this.suppressAutosave = true;
+                    this.autosave.setSuppressed(true);
                     try {
                         await this.props.vm.loadProject(sb3);
                     } finally {
-                        this.suppressAutosave = false;
+                        this.autosave.setSuppressed(false);
                     }
                 }
             );

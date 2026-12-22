@@ -223,3 +223,35 @@ test('loading a missing project leaves the active id untouched', async () => {
     assert.equal(await session.load('nope', () => Promise.resolve(null), () => Promise.resolve()), false);
     assert.equal(session.currentProjectId, 'A');
 });
+
+test('clearing the project id stops later autosaves under the old id', async () => {
+    const gate = deferred();
+    const persistStarted = deferred();
+    const {store, session} = makeSession({
+        persist: async (id, title, sb3) => {
+            persistStarted.resolve();
+            await gate.promise;
+            const record = {id, title, content: text(sb3), updatedAt: Date.now()};
+            store.set(id, record);
+            return record;
+        }
+    });
+
+    // In-flight save of A finishes under A; the clear queued behind it
+    // then removes the save target.
+    const saveA = session.save();
+    await persistStarted.promise;
+    const cleared = session.clearProjectId();
+    gate.resolve();
+    await saveA;
+    await cleared;
+    assert.equal(store.get('A').content, 'A');
+    assert.equal(session.currentProjectId, null);
+
+    // A later autosave (no explicit id) has nowhere to write...
+    await assert.rejects(session.save(), /needs a project id/);
+    // ...until a new id is explicitly saved under.
+    await session.save('C');
+    assert.equal(session.currentProjectId, 'C');
+    assert.equal(store.get('C').content, 'A');
+});

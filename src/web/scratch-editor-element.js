@@ -159,8 +159,15 @@ class ScratchEditorElement extends HTMLElement {
         }
         if (name === 'show-import-export' && this._toolbar) {
             this._toolbar.style.display = newValue === 'false' ? 'none' : '';
-        } else if (name === 'project-id' && newValue && this._api) {
-            this.loadProject(newValue).catch(error => this._emit('scratch-error', {error}));
+        } else if (name === 'project-id' && this._api) {
+            if (newValue) {
+                this.loadProject(newValue).catch(error => this._emit('scratch-error', {error}));
+            } else {
+                // Attribute removed: stop autosaving under the old id,
+                // matching the documented no-autosave behavior when
+                // project-id is absent.
+                this._api.clearProjectId();
+            }
         } else if (name === 'locale') {
             this._render();
         }

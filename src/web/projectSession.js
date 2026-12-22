@@ -93,6 +93,19 @@ class ProjectSession {
     }
 
     /**
+     * Clear the active project id (the host removed the project-id
+     * attribute): queued behind any in-flight save, which still writes
+     * under the old id, and later autosaves have no target until a new
+     * id is loaded or saved under explicitly.
+     * @returns {Promise<void>} resolves once the id is cleared.
+     */
+    clearProjectId () {
+        return this.enqueue(() => {
+            this.currentProjectId = null;
+        });
+    }
+
+    /**
      * Switch the VM to another stored project. Queued behind any pending
      * save, so the save serializes the outgoing project before the switch
      * replaces it.
