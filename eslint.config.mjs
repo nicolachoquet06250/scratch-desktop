@@ -49,6 +49,29 @@ export default defineConfig(
         }
     },
     {
+        files: ['src/web/**/*.{js,jsx}'],
+        extends: [legacy.base, legacy.es6, legacy.react],
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+                ...globals.node
+            }
+        },
+        settings: {
+            react: {
+                version: '16.2'
+            }
+        },
+        rules: {
+            'react/jsx-uses-react': 'error',
+            'react/react-in-jsx-scope': 'error'
+        }
+    },
+    {
+        files: ['test/**/*.{js,cjs,mjs}'],
+        extends: [legacy.base, legacy.es6, legacy.node]
+    },
+    {
         files: ['scripts/**/*.{js,jsx,cjs,mjs}', 'webpack.*.js'],
         rules: {
             'no-console': 'off'
