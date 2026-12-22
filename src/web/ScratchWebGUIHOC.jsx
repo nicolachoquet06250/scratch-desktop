@@ -17,11 +17,11 @@ import {
     setProjectId
 } from '@scratch/scratch-gui';
 
-import {ScratchIndexedDB} from './indexedDb';
-import {installIndexedDBStorage} from './IndexedDBStorageHelper';
-import {AutosaveScheduler} from './autosave';
-import {ProjectSession} from './projectSession';
-import {loadSb3FromDb, saveSb3ToDb} from './sb3';
+import {ScratchIndexedDB} from './indexedDb.mjs';
+import {installIndexedDBStorage} from './IndexedDBStorageHelper.mjs';
+import {AutosaveScheduler} from './autosave.mjs';
+import {ProjectSession} from './projectSession.mjs';
+import {loadSb3FromDb, saveSb3ToDb} from './sb3.mjs';
 
 const AUTOSAVE_DELAY_MS = 2000;
 const noop = () => {};

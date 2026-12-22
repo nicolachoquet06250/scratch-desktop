@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const {ProjectSession} = require('../../src/web/projectSession');
+const {ProjectSession} = require('../../src/web/projectSession.mjs');
 
 const deferred = () => {
     let resolve;

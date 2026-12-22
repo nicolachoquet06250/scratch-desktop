@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const {AutosaveScheduler} = require('../../src/web/autosave');
+const {AutosaveScheduler} = require('../../src/web/autosave.mjs');
 
 const makeScheduler = (overrides = {}) => {
     const timers = new Map();

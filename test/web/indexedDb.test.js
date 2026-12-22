@@ -3,10 +3,10 @@ const crypto = require('node:crypto');
 const test = require('node:test');
 const {IDBFactory} = require('fake-indexeddb');
 
-const {ScratchIndexedDB} = require('../../src/web/indexedDb');
-const {packSb3, unpackSb3, saveSb3ToDb, loadSb3FromDb} = require('../../src/web/sb3');
+const {ScratchIndexedDB} = require('../../src/web/indexedDb.mjs');
+const {packSb3, unpackSb3, saveSb3ToDb, loadSb3FromDb} = require('../../src/web/sb3.mjs');
 const {IndexedDBStorageHelper, installIndexedDBStorage} =
-    require('../../src/web/IndexedDBStorageHelper');
+    require('../../src/web/IndexedDBStorageHelper.mjs');
 
 const hash = data => crypto.createHash('sha256').update(data)
     .digest('hex');
