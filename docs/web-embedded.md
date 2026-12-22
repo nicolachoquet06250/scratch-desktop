@@ -34,7 +34,7 @@ lue dans `package.json` au moment du build. Cette branche contient un
 `package.json` minimal : elle s'installe donc comme une dépendance git
 npm. Ajoutez cette ligne dans les `dependencies` du `package.json` de
 votre projet, en remplaçant X.Y.Z par la version voulue (par exemple
-`v3.32.0` pour la version actuelle) :
+`v3.32.1` pour la version actuelle) :
 
 ```json
 "scratch-editor": "github:nicolachoquet06250/scratch-desktop#vX.Y.Z"
@@ -56,10 +56,19 @@ Puis importez le package une fois ; il définit l'élément
 import 'scratch-editor';
 ```
 
-Attention : le bundle charge `static/`, `chunks/` et
-`extension-worker.js` par rapport à l'URL du script qui l'exécute. Avec
-un bundler (Vite, webpack…), copiez ces dossiers du package installé
-dans le dossier servi à côté de votre bundle final.
+Attention aux assets : chargé par un `<script>` classique, le bundle
+résout `static/`, `chunks/` et `extension-worker.js` par rapport à sa
+propre URL. Mais importé dans un bundle module (Vite, webpack…),
+`document.currentScript` est null : les assets sont alors résolus par
+rapport à l'URL de la page, pas du bundle. Servez donc ces dossiers par
+rapport à la page (typiquement à la racine du site), ou pointez
+explicitement l'élément vers le dossier du build servi :
+
+```html
+<scratch-editor project-id="mon-projet" locale="fr"
+                base-path="/scratch/"
+                asset-base-url="/scratch/static/fetched/"></scratch-editor>
+```
 
 ## Intégration dans une page
 

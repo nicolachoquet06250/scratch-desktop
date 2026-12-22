@@ -62,11 +62,22 @@ import 'scratch-editor';
 <scratch-editor project-id="mon-projet" locale="fr"></scratch-editor>
 \`\`\`
 
-Attention : le bundle charge \`static/\`, \`chunks/\` et
-\`extension-worker.js\` par rapport à l'URL du script qui l'exécute. Avec
-un bundler (Vite, webpack…), copiez donc ces dossiers du package installé
-dans le dossier servi à côté de votre bundle final, ou servez directement
-le contenu de cette branche et chargez le script tel quel :
+Attention aux assets : chargé par un \`<script>\` classique, le bundle
+résout \`static/\`, \`chunks/\` et \`extension-worker.js\` par rapport à
+sa propre URL. Mais importé dans un bundle module (Vite, webpack…),
+\`document.currentScript\` est null : les assets sont alors résolus par
+rapport à l'URL de la page, pas du bundle. Servez donc ces dossiers par
+rapport à la page (typiquement à la racine du site), ou pointez
+explicitement l'élément vers le dossier du build servi :
+
+\`\`\`html
+<scratch-editor project-id="mon-projet" locale="fr"
+                base-path="/scratch/"
+                asset-base-url="/scratch/static/fetched/"></scratch-editor>
+\`\`\`
+
+Ou servez directement le contenu de cette branche et chargez le script
+tel quel :
 
 \`\`\`html
 <script src="/scratch-editor.js"></script>

@@ -35,6 +35,10 @@ for (const version of ['3.32.0', '9.9.9']) {
             assert.ok(readme.includes(
                 `npm install github:nicolachoquet06250/scratch-desktop#v${version}`
             ), 'README gives the npm install command');
+            assert.ok(readme.includes('document.currentScript'),
+                'README documents the module bundle asset resolution');
+            assert.ok(readme.includes('base-path='),
+                'README documents explicit base-path configuration');
 
             const pkg = JSON.parse(
                 fs.readFileSync(path.join(dist, 'package.json'), 'utf8')
