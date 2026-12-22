@@ -4,9 +4,21 @@ import {createRoot} from 'react-dom/client';
 import GUI, {AppStateHOC} from '@scratch/scratch-gui';
 
 import ScratchWebGUIHOC from './ScratchWebGUIHOC.jsx';
-import {installDragAndDrop} from './dragAndDrop';
-import {ScratchIndexedDB} from './indexedDb';
+import {installDragAndDrop} from './dragAndDrop.mjs';
+import {ScratchIndexedDB} from './indexedDb.mjs';
 import styles from './scratch-editor.module.css';
+
+// Directory the bundle was loaded from, captured while this module
+// evaluates: document.currentScript is the bundle's <script> in the
+// built IIFE, so runtime assets (static/, chunks/, extension-worker.js)
+// resolve relative to the bundle, not to the host page — the Vite
+// equivalent of webpack's publicPath 'auto'. In the Vite dev server
+// (module scripts, no currentScript) the demo is colocated, so './'.
+const bundleBase = (() => {
+    const src = typeof document !== 'undefined' && document.currentScript &&
+        document.currentScript.src;
+    return src ? src.slice(0, src.lastIndexOf('/') + 1) : './';
+})();
 
 /**
  * <scratch-editor> — the Scratch editor as an embeddable web component,
@@ -256,10 +268,6 @@ class ScratchEditorElement extends HTMLElement {
     }
     _render () {
         const autosaveAttribute = this.getAttribute('autosave');
-        /* eslint-disable no-undef, camelcase -- webpack runtime global */
-        const bundleBase = typeof __webpack_public_path__ === 'string' && __webpack_public_path__ ?
-            __webpack_public_path__ : './';
-        /* eslint-enable no-undef, camelcase */
         this._root.render(React.createElement(WrappedGui, {
             projectId: this.getAttribute('project-id') || void 0,
             locale: this.getAttribute('locale') || void 0,

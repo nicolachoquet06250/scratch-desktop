@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const {installDragAndDrop} = require('../../src/web/dragAndDrop');
+const {installDragAndDrop} = require('../../src/web/dragAndDrop.mjs');
 
 const dragEvent = (type, file) => {
     const event = new Event(type, {cancelable: true});

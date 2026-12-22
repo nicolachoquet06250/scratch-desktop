@@ -30,12 +30,14 @@ bibliothèques costumes/sons, assets fetchés) par rapport à sa propre URL.
 ## Intégration dans une page
 
 ```html
+<meta charset="utf-8">
 <script src="/scratch/dist/web/scratch-editor.js"></script>
 
 <scratch-editor project-id="mon-projet" locale="fr"
                 style="display:block; height:100vh"></scratch-editor>
 ```
 
+La page hôte doit être en UTF-8 (le bundle contient les traductions).
 Donnez une hauteur à l'élément : l'éditeur a besoin d'environ
 1024×640 px minimum (comme l'app desktop), en dessous il défile.
 
