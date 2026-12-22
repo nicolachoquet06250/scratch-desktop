@@ -93,3 +93,17 @@ test('disabled autosave never schedules', () => {
     runTimers();
     assert.deepEqual(saves, []);
 });
+
+test('flush consumes dirty edits tracked during suppression', () => {
+    const {scheduler, saves, runTimers} = makeScheduler();
+    scheduler.setSuppressed(true, {trackChanges: true});
+    scheduler.schedule();
+    // Switch/import within the suppression window: flush must queue the
+    // outgoing save even though no debounce timeout exists.
+    scheduler.flush();
+    assert.deepEqual(saves, ['save']);
+    // Suppression ending during the next load must not save again.
+    scheduler.setSuppressed(false);
+    runTimers();
+    assert.deepEqual(saves, ['save']);
+});

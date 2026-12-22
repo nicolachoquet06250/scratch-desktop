@@ -85,9 +85,17 @@ class AutosaveScheduler {
      * or import replaces the VM contents).
      */
     flush () {
-        if (this._timeout !== null) {
-            this._timers.clearTimeout(this._timeout);
-            this._timeout = null;
+        // Consume tracked dirty edits too: a change made during the
+        // readiness suppression window has no pending timeout, but it
+        // must still be queued before a switch/import replaces the
+        // project, or it would be lost (and suppression ending during
+        // the next load would save the wrong project instead).
+        if (this._timeout !== null || this._dirty) {
+            if (this._timeout !== null) {
+                this._timers.clearTimeout(this._timeout);
+                this._timeout = null;
+            }
+            this._dirty = false;
             this._runSave();
         }
     }
