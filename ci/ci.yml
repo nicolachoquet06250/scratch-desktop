@@ -1,10 +1,14 @@
-# Light CI only: lint + web unit tests on a single Ubuntu runner.
-# The heavy Electron client builds (macOS DMG, Windows NSIS) are NOT run
-# here anymore; they only run through the manually dispatched
+# CI: tests, then build the embedded web component, then (on develop
+# only) publish the build to an orphan version/<major>.<minor>.<patch>
+# branch. The heavy Electron client builds (macOS DMG, Windows NSIS)
+# are NOT run here; they only run through the manually dispatched
 # release-candidate workflow, which is the signed release path.
 name: CI
 on:
   push:
+    branches:
+      - develop
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -12,7 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  # write is needed to push the version/* build branch on develop.
+  contents: write
 
 jobs:
   ci:
@@ -27,3 +32,19 @@ jobs:
         run: npm ci
       - name: Test (lint + web unit tests)
         run: npm run test
+      - name: Build the web component
+        run: npm run build:web
+      # Publish only from develop (push after merge, or manual dispatch
+      # on develop): pull requests and feature branches get tests + build
+      # verification without publishing a version branch. The version/*
+      # branch push cannot retrigger this workflow (push is limited to
+      # develop) and the publish commit also carries [skip ci].
+      - name: Publish build to version branch
+        if: github.ref == 'refs/heads/develop'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          bash scripts/publish-version-branch.sh dist/web "$VERSION" \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$GITHUB_SHA"
