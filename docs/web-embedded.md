@@ -27,6 +27,40 @@ npm test          # lint + tests unitaires web (IndexedDB, round-trip .sb3)
 `chunks/`, `extension-worker.js` et `static/` (médias des blocs,
 bibliothèques costumes/sons, assets fetchés) par rapport à sa propre URL.
 
+## Installation depuis la branche de version
+
+Le CI publie le build sur une branche `vX.Y.Z`, où X.Y.Z est la version
+lue dans `package.json` au moment du build. Cette branche contient un
+`package.json` minimal : elle s'installe donc comme une dépendance git
+npm. Ajoutez cette ligne dans les `dependencies` du `package.json` de
+votre projet, en remplaçant X.Y.Z par la version voulue (par exemple
+`v3.32.0` pour la version actuelle) :
+
+```json
+"scratch-editor": "github:nicolachoquet06250/scratch-desktop#vX.Y.Z"
+```
+
+Ou, en ligne de commande :
+
+```bash
+npm install github:nicolachoquet06250/scratch-desktop#vX.Y.Z
+```
+
+Le README de chaque branche de version contient cette même ligne avec
+sa version exacte déjà remplie.
+
+Puis importez le package une fois ; il définit l'élément
+`<scratch-editor>` :
+
+```js
+import 'scratch-editor';
+```
+
+Attention : le bundle charge `static/`, `chunks/` et
+`extension-worker.js` par rapport à l'URL du script qui l'exécute. Avec
+un bundler (Vite, webpack…), copiez ces dossiers du package installé
+dans le dossier servi à côté de votre bundle final.
+
 ## Intégration dans une page
 
 ```html
