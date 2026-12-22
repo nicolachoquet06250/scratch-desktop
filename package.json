@@ -22,8 +22,11 @@
     "doBuild": "node ./scripts/electron-builder-wrapper.js",
     "dist": "npm run clean && npm run fetch && npm run build:dist --",
     "distDev": "npm run clean && npm run fetch && npm run build:dev --",
-    "test": "npm run test:lint",
-    "test:lint": "eslint --cache --color ."
+    "test": "npm run test:lint && npm run test:web",
+    "test:lint": "eslint --cache --color .",
+    "build:web": "cross-env NODE_ENV=production webpack --config webpack.web.js",
+    "start:web": "webpack serve --config webpack.web.js --mode development",
+    "test:web": "node --test \"test/web/*.test.js\""
   },
   "repository": {
     "type": "git",
@@ -57,10 +60,12 @@
     "electron-store": "11.0.2",
     "eslint": "9.39.5",
     "eslint-config-scratch": "14.1.97",
+    "fake-indexeddb": "^6.2.9",
     "fs-extra": "9.1.0",
     "html-loader": "0.5.5",
     "html-webpack-plugin": "5.6.8",
     "intl": "1.2.5",
+    "jszip": "^3.10.2",
     "lodash.bindall": "4.4.0",
     "lodash.defaultsdeep": "4.6.1",
     "lodash.omit": "4.18.0",

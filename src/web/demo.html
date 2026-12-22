@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Scratch embedded — démo web component + IndexedDB</title>
+    <style>
+        html, body { margin: 0; height: 100%; font-family: sans-serif; }
+        body { display: flex; flex-direction: column; }
+        header {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+            padding: 0.5rem 1rem; background: #4c97ff; color: white;
+        }
+        header strong { margin-right: auto; }
+        header button, header label {
+            background: white; color: #17509e; border: 0; border-radius: 0.25rem;
+            padding: 0.35rem 0.7rem; cursor: pointer; font-size: 0.9rem;
+        }
+        #status { padding: 0.35rem 1rem; background: #eaf2ff; font-size: 0.9rem; }
+        scratch-editor { flex: 1; min-height: 0; display: block; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Scratch embedded (IndexedDB)</strong>
+        <button id="save" type="button">Enregistrer</button>
+        <button id="list" type="button">Projets stockés</button>
+        <span>Import/export : boutons bleus de l'éditeur, ou glisser-déposer un .sb3 sur l'éditeur</span>
+    </header>
+    <div id="status">Chargement de l'éditeur…</div>
+    <scratch-editor id="editor" project-id="demo" locale="fr"></scratch-editor>
+    <script>
+        const editor = document.getElementById('editor');
+        const status = document.getElementById('status');
+        const setStatus = text => { status.textContent = text; };
+
+        editor.addEventListener('scratch-ready', event => {
+            setStatus(event.detail.loadedFromDb ?
+                'Projet « demo » restauré depuis IndexedDB. Modifiez-le, il est autosauvegardé.' :
+                'Nouveau projet « demo ». Modifiez-le : il sera autosauvegardé dans IndexedDB.');
+        });
+        editor.addEventListener('scratch-save', event => {
+            setStatus('Enregistré dans IndexedDB à ' +
+                new Date(event.detail.updatedAt).toLocaleTimeString('fr-FR'));
+        });
+        editor.addEventListener('scratch-error', event => {
+            setStatus('Erreur : ' + (event.detail.error.message || event.detail.error));
+        });
+
+        document.getElementById('save').addEventListener('click', async () => {
+            await editor.saveProject();
+        });
+        editor.addEventListener('scratch-import', event => {
+            setStatus('Projet importé (' + event.detail.fileName +
+                ') et enregistré dans IndexedDB sous « ' + event.detail.projectId + ' ».');
+        });
+        editor.addEventListener('scratch-export', event => {
+            setStatus('Projet exporté : ' + event.detail.fileName);
+        });
+        document.getElementById('list').addEventListener('click', async () => {
+            const projects = await editor.listProjects();
+            setStatus(projects.length ?
+                'Projets IndexedDB : ' + projects.map(p =>
+                    p.id + ' (' + p.assetIds.length + ' assets, ' +
+                    new Date(p.updatedAt).toLocaleString('fr-FR') + ')').join(' · ') :
+                'Aucun projet dans IndexedDB pour le moment.');
+        });
+    </script>
+</body>
+</html>

@@ -3,14 +3,22 @@ const fs = require('fs');
 const path = require('path');
 const util = require('util');
 
-const electronPath = require('electron');
 const webpack = require('webpack');
 const merge = require('webpack-merge');
 
 const isProduction = (process.env.NODE_ENV === 'production');
 
-const electronVersion = childProcess.execSync(`${electronPath} --version`, {encoding: 'utf8'}).trim();
-console.log(`Targeting Electron ${electronVersion}`);
+let electronVersion = null;
+const getElectronVersion = () => {
+    if (!electronVersion) {
+        // Required lazily so the web build (options.web) never needs the
+        // Electron binary to be installed or runnable.
+        const electronPath = require('electron');
+        electronVersion = childProcess.execSync(`${electronPath} --version`, {encoding: 'utf8'}).trim();
+        console.log(`Targeting Electron ${electronVersion}`);
+    }
+    return electronVersion;
+};
 
 const makeConfig = function (defaultConfig, options) {
     const babelOptions = {
@@ -24,7 +32,12 @@ const makeConfig = function (defaultConfig, options) {
             '@babel/plugin-transform-optional-chaining'
         ],
         presets: [
-            ['@babel/preset-env', {targets: {electron: electronVersion}}]
+            ['@babel/preset-env', {
+                targets: options.web ?
+                    // IndexedDB, custom elements and async/await are assumed.
+                    {chrome: '109', edge: '109', firefox: '115', safari: '16'} :
+                    {electron: getElectronVersion()}
+            }]
         ]
     };
 
@@ -120,9 +133,13 @@ const makeConfig = function (defaultConfig, options) {
                 filename: '[file].map'
             }),
             new webpack.DefinePlugin({
-                __static: isProduction ?
-                    'process.resourcesPath + "/static"' :
-                    JSON.stringify(path.resolve(process.cwd(), 'static'))
+                __static: options.web ?
+                    // No Electron resources directory on the web: static
+                    // files are served next to the bundle.
+                    JSON.stringify('static') :
+                    (isProduction ?
+                        'process.resourcesPath + "/static"' :
+                        JSON.stringify(path.resolve(process.cwd(), 'static')))
             })
         ].concat(options.plugins || []),
         resolve: {
