@@ -36,7 +36,48 @@ Prebuilt embedded web component, published by CI from \`dist/web/\`.
 - Source commit: $SOURCE_COMMIT
 - Published: $(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-Serve this branch root over HTTP and embed:
+## Installation
+
+Ajoutez cette ligne dans les \`dependencies\` du \`package.json\` de votre
+projet :
+
+\`\`\`json
+"scratch-editor": "github:nicolachoquet06250/scratch-desktop#v$VERSION"
+\`\`\`
+
+Ou, en ligne de commande :
+
+\`\`\`bash
+npm install github:nicolachoquet06250/scratch-desktop#v$VERSION
+\`\`\`
+
+Puis importez le package une fois dans votre page ou votre bundle ; il
+définit l'élément \`<scratch-editor>\` :
+
+\`\`\`js
+import 'scratch-editor';
+\`\`\`
+
+\`\`\`html
+<scratch-editor project-id="mon-projet" locale="fr"></scratch-editor>
+\`\`\`
+
+Attention aux assets : chargé par un \`<script>\` classique, le bundle
+résout \`static/\`, \`chunks/\` et \`extension-worker.js\` par rapport à
+sa propre URL. Mais importé dans un bundle module (Vite, webpack…),
+\`document.currentScript\` est null : les assets sont alors résolus par
+rapport à l'URL de la page, pas du bundle. Servez donc ces dossiers par
+rapport à la page (typiquement à la racine du site), ou pointez
+explicitement l'élément vers le dossier du build servi :
+
+\`\`\`html
+<scratch-editor project-id="mon-projet" locale="fr"
+                base-path="/scratch/"
+                asset-base-url="/scratch/static/fetched/"></scratch-editor>
+\`\`\`
+
+Ou servez directement le contenu de cette branche et chargez le script
+tel quel :
 
 \`\`\`html
 <script src="/scratch-editor.js"></script>
@@ -44,6 +85,38 @@ Serve this branch root over HTTP and embed:
 \`\`\`
 
 This branch is regenerated on every publication; do not commit to it.
+EOF
+
+# Minimal package.json so the version branch installs cleanly as a git
+# dependency (npm needs a package.json at the branch root). The bundle is
+# a prebuilt IIFE that defines <scratch-editor> as a side effect, so no
+# prepare/postinstall script is needed.
+cat > "$DIST_DIR/package.json" <<EOF
+{
+  "name": "scratch-editor",
+  "version": "$VERSION",
+  "description": "Scratch editor as an embedded web component (<scratch-editor>) with IndexedDB project storage, prebuilt from nicolachoquet06250/scratch-desktop.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nicolachoquet06250/scratch-desktop.git"
+  },
+  "main": "./scratch-editor.js",
+  "exports": {
+    ".": "./scratch-editor.js",
+    "./scratch-editor.js": "./scratch-editor.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "files": [
+    "scratch-editor.js",
+    "chunks",
+    "static",
+    "extension-worker.js",
+    "index.html",
+    "README.md"
+  ]
+}
 EOF
 
 cd "$DIST_DIR"
