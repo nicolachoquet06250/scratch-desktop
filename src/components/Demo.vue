@@ -127,8 +127,8 @@ onUnmounted(() => {
 </template>
 <style scoped>
 .panel {
-    background: white;
-    border: 1px solid #dcdcea;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 20px;
     overflow: hidden;
     box-shadow:
@@ -161,21 +161,21 @@ i {
 }
 i.ready {
     background: #1dbe84;
-    box-shadow: 0 0 0 4px #e3faf0;
+    box-shadow: 0 0 0 4px light-dark(#e3faf0, #19433f);
 }
 i.error {
     background: tomato;
 }
 .version {
-    color: #6844cf;
-    background: #f1edff;
+    color: var(--accent);
+    background: light-dark(#f1edff, #372e5c);
     border-radius: 7px;
     padding: 4px 9px;
     font-size: 13px;
     font-weight: 700;
 }
 button {
-    color: #474b65;
+    color: var(--control);
     font-size: 14px;
     gap: 8px;
     font-weight: 650;
@@ -190,13 +190,13 @@ button:disabled {
 .export:after {
     content: '';
     height: 19px;
-    border-right: 1px solid #dedde8;
+    border-right: 1px solid var(--border);
     margin-left: 10px;
 }
 .viewport {
     height: calc(714px * var(--scale));
     position: relative;
-    background: #f5f6fc;
+    background: var(--tint);
     overflow: hidden;
 }
 iframe {
@@ -215,20 +215,20 @@ iframe {
     justify-content: flex-start;
     padding-top: min(120px, 12%);
     flex-direction: column;
-    background: linear-gradient(#f3f1ff, #fafaff);
-    color: #545477;
+    background: linear-gradient(light-dark(#f3f1ff, #23213d), var(--tint));
+    color: var(--muted);
 }
 .warning {
     position: absolute;
     bottom: 10px;
     left: 10px;
-    background: white;
+    background: var(--surface);
     padding: 10px;
     border-radius: 8px;
 }
 .spin {
     animation: spin 1s linear infinite;
-    color: #7650ee;
+    color: var(--purple);
 }
 @keyframes spin {
     to {

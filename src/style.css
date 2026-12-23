@@ -1,11 +1,23 @@
 :root {
     font-family: 'DM Sans Variable', sans-serif;
-    color: #1c203c;
-    --purple: #7248ee;
-    --border: #dddfea;
+    color-scheme: light dark;
+    color: light-dark(#1c203c, #f3f2ff);
+    --surface: light-dark(#fff, #1d1e34);
+    --tint: light-dark(#f5f4fc, #131426);
+    --muted: light-dark(#545972, #c0c2dc);
+    --control: light-dark(#44455e, #deddf4);
+    --accent: light-dark(#6844cf, #d6c9ff);
+    --purple: light-dark(#7248ee, #b49bff);
+    --border: light-dark(#dddfea, #393b59);
     --round: 'Nunito Variable', sans-serif;
     scroll-behavior: smooth;
     scroll-padding-top: 12px;
+}
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
 }
 * {
     box-sizing: border-box;
@@ -17,7 +29,7 @@ p {
     margin: 0;
 }
 body {
-    background: #fcfcff;
+    background: light-dark(#fcfcff, #101120);
 }
 body:has(.expanded) {
     overflow: hidden;
@@ -46,8 +58,8 @@ button:disabled {
     margin: auto;
 }
 header {
-    background: white;
-    border-bottom: 1px solid #e8e7f1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
 }
 .bar,
 .brand,
@@ -70,17 +82,17 @@ nav {
     gap: 36px;
     font-weight: 650;
     font-size: 15px;
-    color: #44455e;
+    color: var(--control);
     margin-left: auto;
     margin-right: 36px;
 }
 .button {
     gap: 10px;
-    background: white;
+    background: var(--surface);
     justify-content: center;
     min-height: 49px;
     padding: 0 23px;
-    border: 1px solid #dbdbea;
+    border: 1px solid var(--border);
     border-radius: 12px;
     font-weight: 700;
     font-size: 16px;
@@ -92,6 +104,7 @@ nav {
     transform: translateY(-1px);
 }
 .git {
+    margin-left: 18px;
     padding: 0 15px;
     min-height: 40px;
     font-size: 15px;
@@ -100,7 +113,7 @@ nav {
 }
 .primary {
     color: #fff;
-    background: var(--purple);
+    background: #7248ee;
     border-color: #633ae2;
     box-shadow:
         0 4px 10px #7348ee28,
@@ -120,8 +133,8 @@ main:before {
     inset: 0 0 auto;
     height: 970px;
     background:
-        radial-gradient(#cbc3ec80 0.9px, transparent 1.1px) center top / 20px 20px,
-        linear-gradient(#f7f5ff, #f3f1ff);
+        radial-gradient(light-dark(#cbc3ec80, #9284d337) 0.9px, transparent 1.1px) center top / 20px 20px,
+        linear-gradient(light-dark(#f7f5ff, #1b1933), light-dark(#f3f1ff, #15152b));
     mask-image: linear-gradient(black 44%, transparent);
     z-index: -1;
 }
@@ -154,7 +167,7 @@ h1 svg {
 }
 .hero p {
     font-size: 19px;
-    color: #545972;
+    color: var(--muted);
     line-height: 1.55;
     margin: 22px auto 28px;
     max-width: 575px;
@@ -170,7 +183,7 @@ h2 {
 footer {
     border-top: 1px solid var(--border);
     font-size: 14px;
-    color: #535775;
+    color: var(--muted);
 }
 footer a {
     font-weight: bold;
@@ -195,7 +208,7 @@ footer a {
         padding: 50px 16px 40px;
     }
 }
-@media (max-width: 680px) {
+@media (max-width: 780px) {
     header .bar {
         flex-wrap: wrap;
         height: auto;
@@ -211,11 +224,10 @@ footer a {
         height: 32px;
     }
     nav {
-        order: 3;
-        justify-content: center;
-        width: 100%;
+        order: 2;
+        width: calc(100% - 120px);
         margin: 0;
-        gap: 32px;
+        gap: clamp(10px, 5vw, 26px);
         font-size: 14px;
     }
     .button {
@@ -224,7 +236,11 @@ footer a {
         padding: 0 14px;
         gap: 7px;
     }
+    .theme-control {
+        order: 3;
+    }
     .git {
+        margin-left: 0;
         min-height: 36px;
         padding: 0 10px;
         font-size: 13px;
@@ -254,6 +270,10 @@ footer a {
     }
 }
 @media (max-width: 360px) {
+    nav {
+        font-size: 13px;
+        gap: 10px;
+    }
     .button {
         padding: 0 9px;
         font-size: 13px;

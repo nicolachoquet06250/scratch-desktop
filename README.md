@@ -2,6 +2,8 @@
 
 Vitrine en français du Web Component `<scratch-editor>`. La branche `website` héberge le site statique Astro, Vue et TypeScript. Le code de l’éditeur reste sur `develop`.
 
+Le sélecteur de thème propose Clair, Système et Sombre. Par défaut, la vitrine suit les couleurs du système en temps réel. Le choix manuel est enregistré dans le navigateur. L’éditeur intégré conserve ses couleurs propres.
+
 ## Développement
 
 Utiliser la version Node.js indiquée dans `.nvmrc`.
@@ -32,7 +34,7 @@ Après `npm ci`, installer Chromium avec `npx playwright install chromium` si n�
 
 Vitest impose 100 % par fichier pour les instructions, branches, fonctions et lignes de tous les fichiers TypeScript et Vue sous `src/`. Le script de démarrage de l’éditeur se trouve dans `src/editor.ts`. Les pages et le balisage Astro sont vérifiés dans le navigateur. Les styles et le code tiers téléchargé depuis le CDN ne font pas partie de cette mesure.
 
-Le parcours d’export et de restauration utilise le vrai composant et nécessite un accès réseau à jsDelivr. Les deux autres parcours simulent les réponses GitHub et CDN pour tester les erreurs et la navigation mobile. En cas d’échec, Playwright conserve les traces sous `test-results/`.
+Le parcours d’export et de restauration utilise le vrai composant et nécessite un accès réseau à jsDelivr. Les tests de panne et de navigation mobile simulent les réponses GitHub et CDN. Les tests de thème vérifient le suivi du système, le choix manuel et le fonctionnement sans stockage local. En cas d’échec, Playwright conserve les traces sous `test-results/`.
 
 ## Vérification manuelle
 

@@ -161,16 +161,17 @@ h2 {
 }
 p,
 dl {
-    color: #535873;
+    color: var(--muted);
     line-height: 1.65;
 }
 code {
-    color: #6c42cc;
+    color: var(--accent);
     font-size: 0.95em;
 }
 .snippet {
     margin: 24px 0;
-    background: #20213b;
+    background: light-dark(#20213b, #19192d);
+    border: 1px solid light-dark(transparent, var(--border));
     border-radius: 16px;
     overflow: hidden;
 }
