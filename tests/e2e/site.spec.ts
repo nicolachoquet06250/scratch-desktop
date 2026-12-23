@@ -12,7 +12,7 @@ test('le vrai composant CDN exporte un SB3 et restaure une modification locale',
         (r) => r.url().startsWith(cdn) && r.url().endsWith('/scratch-editor.js') && r.ok(),
         { timeout: 60000 },
     )
-    await page.goto('/')
+    await page.goto('./')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Intégrez Scratch à votre site')
     await expect(page.locator('.art svg')).toHaveCount(2)
     await expect(page.locator('header a[href$="scratch-desktop"]')).toHaveAttribute(
@@ -70,7 +70,7 @@ test('après un refus GitHub et une panne CDN, Réessayer recharge @latest', asy
         `,
         })
     })
-    await page.goto('/')
+    await page.goto('./')
     await page.getByRole('button', { name: 'Réessayer' }).click()
     await expect(page.getByRole('link', { name: 'jsDelivr' })).toHaveAttribute('href', /releases\/latest$/)
     await expect(page.getByRole('status')).toHaveCount(0)
@@ -83,7 +83,7 @@ test('navigation mobile, exemples copiables et référence API', async ({ page, 
     await page.route(releases, (route) => route.fulfill({ json: { tag_name: 'v9.8.7' } }))
     await page.route(cdn + 'v9.8.7/scratch-editor.js', (route) => route.abort())
     await page.route(cdn + 'latest/scratch-editor.js', (route) => route.abort())
-    await page.goto('/')
+    await page.goto('./')
     await page.getByRole('link', { name: 'Voir le code' }).click()
     await expect(page).toHaveURL(/#integration$/)
     for (const name of ['Vue', 'React', 'HTML']) {

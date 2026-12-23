@@ -7,7 +7,26 @@ import ThemeSwitch from '../components/ThemeSwitch.vue'
 import Demo from '../components/Demo.vue'
 import Guide from '../components/Guide.vue'
 import { github } from '../release'
-const logo = import.meta.env.BASE_URL.replace(/\/$/, '') + '/mark.svg'
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/'
+const logo = base + 'mark.svg'
+const canonical = Astro.site!.href
+const title = 'Scratch Embed — Intégrez l’éditeur Scratch à votre site'
+const description = 'Essayez l’éditeur Scratch en ligne, exportez vos projets .sb3 et intégrez le Web Component scratch-editor à votre site en HTML, Vue ou React.'
+const image = new URL('og-scratch-embed.png', canonical).href
+const imageAlt = 'Scratch Embed — Intégrez Scratch à votre site en HTML, Vue ou React'
+const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Scratch Embed',
+    url: canonical,
+    description,
+    image,
+    inLanguage: 'fr',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'JavaScript, WebGL, IndexedDB',
+    isAccessibleForFree: true,
+}
 ---
 
 <!doctype html>
@@ -27,12 +46,34 @@ const logo = import.meta.env.BASE_URL.replace(/\/$/, '') + '/mark.svg'
         <link rel="preconnect" href="https://cdn.jsdelivr.net" />
         <link rel="preconnect" href="https://api.github.com" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <meta
-            name="description"
-            content="Testez le Web Component scratch-editor et intégrez l’éditeur Scratch dans votre site en HTML, Vue ou React avec jsDelivr."
-        />
-        <link rel="icon" href={logo} />
-        <title>Scratch Embed — L’éditeur Scratch en Web Component</title>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href={canonical} />
+        <link rel="sitemap" type="application/xml" href={new URL('sitemap.xml', canonical)} />
+        <link rel="icon" type="image/svg+xml" href={logo} />
+        <link rel="apple-touch-icon" sizes="180x180" href={base + 'apple-touch-icon.png'} />
+        <link rel="manifest" href={base + 'site.webmanifest'} />
+        <meta name="theme-color" content="#7248ee" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#1d1e34" media="(prefers-color-scheme: dark)" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Scratch Embed" />
+        <meta property="og:locale" content="fr_FR" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={imageAlt} />
+        <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     </head>
     <body>
         <header>

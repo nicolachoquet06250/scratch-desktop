@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
 import { chromium, defineConfig } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:4397'
+const basePath = (process.env.BASE_PATH || '/').replace(/\/$/, '') + '/'
+const baseURL = new URL(basePath, 'http://127.0.0.1:4397').href
 const systemChromium = '/usr/bin/chromium'
 const executablePath =
     process.env.CHROMIUM_PATH ??
@@ -19,7 +20,7 @@ export default defineConfig({
         },
     },
     webServer: {
-        command: 'npm run build && node tests/e2e/server.mjs',
+        command: 'node tests/e2e/server.mjs',
         url: baseURL,
         timeout: 90000,
     },

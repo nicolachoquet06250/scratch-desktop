@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test('le thème suit le système, sauf choix explicite, y compris après rechargement', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })
-    await page.goto('/')
+    await page.goto('./')
     const system = page.getByRole('radio', { name: 'Système' })
     const dark = page.getByRole('radio', { name: 'Sombre' })
     const light = page.getByRole('radio', { name: 'Clair' })
@@ -41,7 +41,7 @@ test('sur mobile le sélecteur reste accessible sans stockage local', async ({ p
             get() { throw new DOMException('Denied', 'SecurityError') },
         })
     })
-    await page.goto('/')
+    await page.goto('./')
     await expect(page.getByRole('radio', { name: 'Système' })).toBeChecked()
     await page.getByRole('radio', { name: 'Sombre' }).check()
     await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')

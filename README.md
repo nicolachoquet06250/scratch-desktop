@@ -45,3 +45,13 @@ Le parcours d’export et de restauration utilise le vrai composant et nécessit
 - Bloquer l’API GitHub dans les outils de développement et vérifier que le script chargé utilise `@latest`.
 
 Projet indépendant de la Scratch Foundation. Voir `LICENSE` et `TRADEMARK`.
+
+## GitHub Pages et référencement
+
+Le workflow [website.yml](.github/workflows/website.yml) s’exécute sur les pushes et les pull requests ciblant `website`. Il vérifie les types et la couverture, compile Astro avec `BASE_PATH=/scratch-desktop/`, puis exécute Playwright sur cette compilation. Pour reproduire ces vérifications localement, exécuter `BASE_PATH=/scratch-desktop/ npm run test:all`.
+
+Les pull requests ne déploient rien. Sur un push vers `website`, le workflow transmet le dossier `dist/` testé à GitHub Pages via les actions officielles. Seul le job de déploiement peut écrire sur Pages et demander un jeton OIDC. Dans les paramètres du dépôt, la source de Pages doit être **GitHub Actions**. Aucune branche de publication supplémentaire ni aucun secret personnel ne sont nécessaires.
+
+La page canonique est [Scratch Embed](https://nicolachoquet06250.github.io/scratch-desktop/). Elle contient des données structurées WebApplication et une carte Open Graph et X de 1 200 × 630 pixels. Seule la page d’accueil est référencée dans le [sitemap](https://nicolachoquet06250.github.io/scratch-desktop/sitemap.xml). La page interne de l’éditeur porte la directive `noindex`.
+
+GitHub Pages sert le fichier du projet à `/scratch-desktop/robots.txt`. Les moteurs recherchent `/robots.txt` à la racine du domaine. Pour y annoncer le sitemap, ajouter sa directive `Sitemap` au fichier du site racine si celui-ci est administré séparément, ou soumettre directement le sitemap dans Google Search Console.
