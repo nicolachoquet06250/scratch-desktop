@@ -19,6 +19,21 @@ npm run dev
 
 La page `editor/` isole les styles et l’état global de Scratch dans une iframe. Les workers classiques du bundle sont chargés depuis le même CDN. Au premier lancement, un exemple de blocs est ajouté au projet par défaut. Les modifications restent dans IndexedDB sur l’appareil.
 
+## Tests automatisés
+
+Après `npm ci`, installer Chromium avec `npx playwright install chromium` si nécessaire. Sur Linux, la configuration accepte aussi `/usr/bin/chromium`. Pour indiquer un autre exécutable, définir `CHROMIUM_PATH`.
+
+| Commande | Contrôles |
+| --- | --- |
+| `npm test` | Tests unitaires et composants Vue avec Vitest et jsdom |
+| `npm run test:coverage` | Même suite avec couverture V8 et rapport HTML dans `coverage/index.html` |
+| `npm run test:e2e` | Compilation puis tests Playwright sous Chromium sur le port local 4397 |
+| `npm run test:all` | Contrôle des types, couverture et tests de bout en bout |
+
+Vitest impose 100 % par fichier pour les instructions, branches, fonctions et lignes de tous les fichiers TypeScript et Vue sous `src/`. Le script de démarrage de l’éditeur se trouve dans `src/editor.ts`. Les pages et le balisage Astro sont vérifiés dans le navigateur. Les styles et le code tiers téléchargé depuis le CDN ne font pas partie de cette mesure.
+
+Le parcours d’export et de restauration utilise le vrai composant et nécessite un accès réseau à jsDelivr. Les deux autres parcours simulent les réponses GitHub et CDN pour tester les erreurs et la navigation mobile. En cas d’échec, Playwright conserve les traces sous `test-results/`.
+
 ## Vérification manuelle
 
 - Ouvrir la démo avec WebGL activé et vérifier la version affichée ainsi que le chargement du script depuis jsDelivr.

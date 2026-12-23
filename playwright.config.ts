@@ -1,0 +1,26 @@
+import { existsSync } from 'node:fs'
+import { chromium, defineConfig } from '@playwright/test'
+
+const baseURL = 'http://127.0.0.1:4397'
+const systemChromium = '/usr/bin/chromium'
+const executablePath =
+    process.env.CHROMIUM_PATH ??
+    (!existsSync(chromium.executablePath()) && existsSync(systemChromium) ? systemChromium : undefined)
+
+export default defineConfig({
+    testDir: './tests/e2e',
+    forbidOnly: true,
+    use: {
+        baseURL,
+        trace: 'retain-on-failure',
+        launchOptions: {
+            executablePath,
+            args: ['--use-gl=angle', '--use-angle=swiftshader'],
+        },
+    },
+    webServer: {
+        command: 'npm run build && node tests/e2e/server.mjs',
+        url: baseURL,
+        timeout: 90000,
+    },
+})
