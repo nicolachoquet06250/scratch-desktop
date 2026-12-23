@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { bundle, latestRelease } from '../../src/release'
 
 it('construit les URL jsDelivr avec et sans tag', () => {
-    const prefix = 'https://cdn.jsdelivr.net/gh/nicolachoquet06250/scratch-desktop@'
+    const prefix = 'https://cdn.jsdelivr.net/gh/nicolachoquet06250/scratch-embed@'
     expect(bundle()).toBe(prefix + 'latest/scratch-editor.js')
     expect(bundle('v1.2.3')).toBe(prefix + 'v1.2.3/scratch-editor.js')
 })
@@ -19,7 +19,7 @@ it.each([
     vi.stubGlobal('fetch', fetch)
     expect(await latestRelease()).toBe(expected)
     expect(fetch).toHaveBeenCalledWith(
-        'https://api.github.com/repos/nicolachoquet06250/scratch-desktop/releases/latest',
+        'https://api.github.com/repos/nicolachoquet06250/scratch-embed/releases/latest',
         expect.objectContaining({ cache: 'no-store' }),
     )
 })

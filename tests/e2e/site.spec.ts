@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
 
-const releases = 'https://api.github.com/repos/nicolachoquet06250/scratch-desktop/releases/latest'
-const cdn = 'https://cdn.jsdelivr.net/gh/nicolachoquet06250/scratch-desktop@'
+const releases = 'https://api.github.com/repos/nicolachoquet06250/scratch-embed/releases/latest'
+const cdn = 'https://cdn.jsdelivr.net/gh/nicolachoquet06250/scratch-embed@'
 const editor = (page: Page) => page.frameLocator('iframe').locator('scratch-editor')
 
 test('le vrai composant CDN exporte un SB3 et restaure une modification locale', async ({ page }) => {
@@ -15,9 +15,9 @@ test('le vrai composant CDN exporte un SB3 et restaure une modification locale',
     await page.goto('./')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Intégrez Scratch à votre site')
     await expect(page.locator('.art svg')).toHaveCount(2)
-    await expect(page.locator('header a[href$="scratch-desktop"]')).toHaveAttribute(
+    await expect(page.locator('header a[href$="scratch-embed"]')).toHaveAttribute(
         'href',
-        'https://github.com/nicolachoquet06250/scratch-desktop',
+        'https://github.com/nicolachoquet06250/scratch-embed',
     )
     const response = await script
     const downloadButton = page.getByRole('button', { name: 'Télécharger le projet .sb3' })

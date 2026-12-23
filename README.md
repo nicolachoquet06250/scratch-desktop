@@ -13,11 +13,11 @@ npm ci
 npm run dev
 ```
 
-`npm run check` lance les contrôles de types. `npm run build` génère le site dans `dist/`. `npm run preview` sert la compilation localement. Pour un hébergement dans un sous-répertoire, définir le chemin lors de la compilation, par exemple `BASE_PATH=/scratch-desktop/ npm run build`.
+`npm run check` lance les contrôles de types. `npm run build` génère le site dans `dist/`. `npm run preview` sert la compilation localement. Pour un hébergement dans un sous-répertoire, définir le chemin lors de la compilation, par exemple `BASE_PATH=/scratch-embed/ npm run build`.
 
 ## Chargement
 
-À chaque ouverture, la démo consulte la dernière release stable de `nicolachoquet06250/scratch-desktop` sur GitHub puis charge `scratch-editor.js` depuis jsDelivr avec le tag obtenu. Si l’API est indisponible ou si le script versionné ne se charge pas, elle utilise l’alias jsDelivr `@latest`. Cet alias peut refléter la version précédente pendant la mise à jour du cache CDN. Aucune recompilation du site n’est nécessaire à chaque release.
+À chaque ouverture, la démo consulte la dernière release stable de `nicolachoquet06250/scratch-embed` sur GitHub puis charge `scratch-editor.js` depuis jsDelivr avec le tag obtenu. Si l’API est indisponible ou si le script versionné ne se charge pas, elle utilise l’alias jsDelivr `@latest`. Cet alias peut refléter la version précédente pendant la mise à jour du cache CDN. Aucune recompilation du site n’est nécessaire à chaque release.
 
 La page `editor/` isole les styles et l’état global de Scratch dans une iframe. Les workers classiques du bundle sont chargés depuis le même CDN. Au premier lancement, un exemple de blocs est ajouté au projet par défaut. Les modifications restent dans IndexedDB sur l’appareil.
 
@@ -48,10 +48,10 @@ Projet indépendant de la Scratch Foundation. Voir `LICENSE` et `TRADEMARK`.
 
 ## GitHub Pages et référencement
 
-Le workflow [website.yml](.github/workflows/website.yml) s’exécute sur les pushes et les pull requests ciblant `website`. Il vérifie les types et la couverture, compile Astro avec `BASE_PATH=/scratch-desktop/`, puis exécute Playwright sur cette compilation. Pour reproduire ces vérifications localement, exécuter `BASE_PATH=/scratch-desktop/ npm run test:all`.
+Le workflow [website.yml](.github/workflows/website.yml) s’exécute sur les pushes et les pull requests ciblant `website`. Il vérifie les types et la couverture, compile Astro avec `BASE_PATH=/scratch-embed/`, puis exécute Playwright sur cette compilation. Pour reproduire ces vérifications localement, exécuter `BASE_PATH=/scratch-embed/ npm run test:all`.
 
 Les pull requests ne déploient rien. Sur un push vers `website`, le workflow transmet le dossier `dist/` testé à GitHub Pages via les actions officielles. Seul le job de déploiement peut écrire sur Pages et demander un jeton OIDC. Dans les paramètres du dépôt, la source de Pages doit être **GitHub Actions**. Aucune branche de publication supplémentaire ni aucun secret personnel ne sont nécessaires.
 
-La page canonique est [Scratch Embed](https://nicolachoquet06250.github.io/scratch-desktop/). Elle contient des données structurées WebApplication et une carte Open Graph et X de 1 200 × 630 pixels. Seule la page d’accueil est référencée dans le [sitemap](https://nicolachoquet06250.github.io/scratch-desktop/sitemap.xml). La page interne de l’éditeur porte la directive `noindex`.
+La page canonique est [Scratch Embed](https://nicolachoquet06250.github.io/scratch-embed/). Elle contient des données structurées WebApplication et une carte Open Graph et X de 1 200 × 630 pixels. Seule la page d’accueil est référencée dans le [sitemap](https://nicolachoquet06250.github.io/scratch-embed/sitemap.xml). La page interne de l’éditeur porte la directive `noindex`.
 
-GitHub Pages sert le fichier du projet à `/scratch-desktop/robots.txt`. Les moteurs recherchent `/robots.txt` à la racine du domaine. Pour y annoncer le sitemap, ajouter sa directive `Sitemap` au fichier du site racine si celui-ci est administré séparément, ou soumettre directement le sitemap dans Google Search Console.
+GitHub Pages sert le fichier du projet à `/scratch-embed/robots.txt`. Les moteurs recherchent `/robots.txt` à la racine du domaine. Pour y annoncer le sitemap, ajouter sa directive `Sitemap` au fichier du site racine si celui-ci est administré séparément, ou soumettre directement le sitemap dans Google Search Console.

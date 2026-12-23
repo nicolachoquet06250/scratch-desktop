@@ -1,4 +1,4 @@
-export const repo = 'nicolachoquet06250/scratch-desktop'
+export const repo = 'nicolachoquet06250/scratch-embed'
 export const github = 'https://github.com/' + repo
 export const bundle = (ref = 'latest') =>
     'https://cdn.jsdelivr.net/gh/' + repo + '@' + ref + '/scratch-editor.js'

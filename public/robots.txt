@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nicolachoquet06250.github.io/scratch-desktop/sitemap.xml
+Sitemap: https://nicolachoquet06250.github.io/scratch-embed/sitemap.xml

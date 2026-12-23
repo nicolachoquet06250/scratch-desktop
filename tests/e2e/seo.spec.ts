@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const canonical = 'https://nicolachoquet06250.github.io/scratch-desktop/'
+const canonical = 'https://nicolachoquet06250.github.io/scratch-embed/'
 
 test.use({ javaScriptEnabled: false })
 
